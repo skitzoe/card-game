@@ -15,15 +15,21 @@ class GameRunner {
       "fight",
       "final play card",
       "throw away card",
-      "change players"
+      "change players",
+      "Game Over"
     ]
     gamePhase = "pregame"
 
-    private lastEarnedStreetCred: number
+    winner: Player
+
+    private lastEarnedStreetCred: number = 0
     private selectedCard: Card
     private attackers: Array<Card> = []
     private defenders: Array<CardMatchUp> = []
     private lastSelectedDefender: Card 
+
+    nextButton: any
+    playAgainButton: any
 
     constructor() {
         this.players = [
@@ -31,17 +37,25 @@ class GameRunner {
             new Player(2)
         ]
         this.currentPlayer = this.players[0]
-        let button
-        button = createButton('Next')
-        button.position(windowWidth-100, windowHeight-150)
-        button.mousePressed(()=>{
-          if(this.gamePhase == "throw away card") return
+
+        this.nextButton = createButton('Next')
+        this.nextButton.position(windowWidth-100, windowHeight-150)
+        this.nextButton.mousePressed(()=>{
+          if(this.gamePhase == "throw away card" || this.gamePhase == "Game Over") return
 
           if(this.gamePhase != "draw")
             this.changePhase()
 
           this.processPhase()
         });
+
+        this.playAgainButton = createButton('Play Again')
+        this.playAgainButton.position(windowWidth/2 - 50, windowHeight/2 + 100)
+        this.playAgainButton.mousePressed(() => {
+            this.resetGame()
+        })
+        this.playAgainButton.hide()
+
         document.addEventListener('click', this.mousePressedHandler.bind(this))
         document.addEventListener('dblclick', this.doubleClickHandler.bind(this))
         console.log("Game constructed")
@@ -234,11 +248,53 @@ class GameRunner {
             this.otherPlayer.life -= attackCard.attack
           }
         })
+
+        if(this.otherPlayer.life <= 0) {
+            this.gamePhase = "Game Over"
+            this.winner = this.currentPlayer
+            this.playAgainButton.show()
+            this.nextButton.hide()
+        } else if (this.currentPlayer.life <= 0) {
+            this.gamePhase = "Game Over"
+            this.winner = this.otherPlayer
+            this.playAgainButton.show()
+            this.nextButton.hide()
+        }
+
         this.defenders = []
       } else {
         this.changePhase()
         this.processPhase()
       }
+    }
+
+    resetGame() {
+        this.players = [
+            new Player(1),
+            new Player(2)
+        ]
+        this.currentPlayer = this.players[0]
+        this.attackers = []
+        this.defenders = []
+        this.selectedCard = null
+        this.lastSelectedDefender = null
+        this.winner = null
+
+        this.playAgainButton.hide()
+        this.nextButton.show()
+
+        this.startGame()
+    }
+
+    drawGameOver() {
+        fill(0, 0, 0, 200)
+        rect(0, 0, windowWidth, windowHeight)
+        fill(255)
+        textSize(50)
+        textAlign(CENTER, CENTER)
+        text("GAME OVER", windowWidth/2, windowHeight/2 - 50)
+        text("Player " + this.winner.playerNumber + " Wins!", windowWidth/2, windowHeight/2 + 50)
+        textAlign(LEFT, BASELINE)
     }
 
     // Graphics below here
@@ -251,6 +307,10 @@ class GameRunner {
           if(this.defenders) {
             this.drawDefenderLine()
           }
+        }
+
+        if (this.gamePhase == "Game Over") {
+            this.drawGameOver()
         }
     }
     drawDefenderLine() {
