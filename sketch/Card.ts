@@ -12,15 +12,15 @@ class Card {
     summoningSickness: boolean = false
     blocked: boolean
 
-    face = Math.floor(random(0,6))
-    brow = Math.floor(random(0,3))
-    glasses = Math.floor(random(0,10))
-    mouth = Math.floor(random(0,5))
-    shirt = Math.floor(random(0,9))
-    hair = Math.floor(random(0,25))
+    face = Math.floor(random(0,7))
+    brow = Math.floor(random(0,4))
+    glasses = Math.floor(random(0,11))
+    mouth = Math.floor(random(0,6))
+    shirt = Math.floor(random(0,10))
+    hair = Math.floor(random(0,26))
     attack = Math.floor(random(1,6))
     defense = Math.floor(random(1,6))
-    static SCALE = .25
+    static SCALE = .35
 
     constructor() {
         this.cardImage = createGraphics(540,760)

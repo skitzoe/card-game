@@ -1,13 +1,16 @@
 
 let game:CryptoHomieGame;
 
+function preload() {
+    ImagePreloader.loadImages();
+}
+
 // P5 WILL AUTOMATICALLY USE GLOBAL MODE IF A DRAW() FUNCTION IS DEFINED
 function setup() {
   console.log("🚀 - Setup initialized - P5 is running");
   game = new CryptoHomieGame();
   createCanvas(windowWidth, windowHeight)
   rectMode(CORNER).noFill().frameRate(30);
-  ImagePreloader.loadImages();
 }
 
 // p5 WILL AUTO RUN THIS FUNCTION IF THE BROWSER WINDOW SIZE CHANGES

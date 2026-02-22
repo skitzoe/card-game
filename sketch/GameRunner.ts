@@ -15,15 +15,21 @@ class GameRunner {
       "fight",
       "final play card",
       "throw away card",
-      "change players"
+      "change players",
+      "Game Over"
     ]
     gamePhase = "pregame"
 
-    private lastEarnedStreetCred: number
+    winner: Player
+
+    private lastEarnedStreetCred: number = 0
     private selectedCard: Card
     private attackers: Array<Card> = []
     private defenders: Array<CardMatchUp> = []
     private lastSelectedDefender: Card 
+
+    nextButton: any
+    playAgainButton: any
 
     constructor() {
         this.players = [
@@ -31,17 +37,25 @@ class GameRunner {
             new Player(2)
         ]
         this.currentPlayer = this.players[0]
-        let button
-        button = createButton('Next')
-        button.position(windowWidth-100, windowHeight-150)
-        button.mousePressed(()=>{
-          if(this.gamePhase == "throw away card") return
+
+        this.nextButton = createButton('Next')
+        this.nextButton.position(windowWidth-100, windowHeight-150)
+        this.nextButton.mousePressed(()=>{
+          if(this.gamePhase == "throw away card" || this.gamePhase == "Game Over") return
 
           if(this.gamePhase != "draw")
             this.changePhase()
 
           this.processPhase()
         });
+
+        this.playAgainButton = createButton('Play Again')
+        this.playAgainButton.position(windowWidth/2 - 50, windowHeight/2 + 100)
+        this.playAgainButton.mousePressed(() => {
+            this.resetGame()
+        })
+        this.playAgainButton.hide()
+
         document.addEventListener('click', this.mousePressedHandler.bind(this))
         document.addEventListener('dblclick', this.doubleClickHandler.bind(this))
         console.log("Game constructed")
@@ -56,10 +70,17 @@ class GameRunner {
     }
 
     changePhase() {  
-      if(this.GAME_PHASES.indexOf(this.gamePhase)+1 < this.GAME_PHASES.length)
-        this.gamePhase = this.GAME_PHASES[this.GAME_PHASES.indexOf(this.gamePhase)+1]
-      else
-        this.gamePhase = this.GAME_PHASES[1]
+      // Explicitly check if we are at the end of the turn cycle ("change players")
+      if (this.gamePhase == "change players") {
+          // Loop back to the "draw" phase
+          this.gamePhase = "draw";
+      } else if(this.GAME_PHASES.indexOf(this.gamePhase)+1 < this.GAME_PHASES.length) {
+          // Normal phase progression
+          this.gamePhase = this.GAME_PHASES[this.GAME_PHASES.indexOf(this.gamePhase)+1]
+      } else {
+          // Fallback, should not be reached if "change players" is handled
+          this.gamePhase = this.GAME_PHASES[1]
+      }
     }
 
     processPhase() {
@@ -234,11 +255,53 @@ class GameRunner {
             this.otherPlayer.life -= attackCard.attack
           }
         })
+
+        if(this.otherPlayer.life <= 0) {
+            this.gamePhase = "Game Over"
+            this.winner = this.currentPlayer
+            this.playAgainButton.show()
+            this.nextButton.hide()
+        } else if (this.currentPlayer.life <= 0) {
+            this.gamePhase = "Game Over"
+            this.winner = this.otherPlayer
+            this.playAgainButton.show()
+            this.nextButton.hide()
+        }
+
         this.defenders = []
       } else {
         this.changePhase()
         this.processPhase()
       }
+    }
+
+    resetGame() {
+        this.players = [
+            new Player(1),
+            new Player(2)
+        ]
+        this.currentPlayer = this.players[0]
+        this.attackers = []
+        this.defenders = []
+        this.selectedCard = null
+        this.lastSelectedDefender = null
+        this.winner = null
+
+        this.playAgainButton.hide()
+        this.nextButton.show()
+
+        this.startGame()
+    }
+
+    drawGameOver() {
+        fill(0, 0, 0, 200)
+        rect(0, 0, windowWidth, windowHeight)
+        fill(255)
+        textSize(50)
+        textAlign(CENTER, CENTER)
+        text("GAME OVER", windowWidth/2, windowHeight/2 - 50)
+        text("Player " + this.winner.playerNumber + " Wins!", windowWidth/2, windowHeight/2 + 50)
+        textAlign(LEFT, BASELINE)
     }
 
     // Graphics below here
@@ -251,6 +314,10 @@ class GameRunner {
           if(this.defenders) {
             this.drawDefenderLine()
           }
+        }
+
+        if (this.gamePhase == "Game Over") {
+            this.drawGameOver()
         }
     }
     drawDefenderLine() {
@@ -267,24 +334,63 @@ class GameRunner {
     drawGameText() {
       fill(255)
       textSize(12)
-      text(this.gamePhase, windowWidth - 200, windowHeight-100)
       text("Player " + this.currentPlayer.playerNumber, windowWidth - 200, 30)
       text("Life: " + this.currentPlayer.life, windowWidth - 200, 50)
       text("Street Cred: " + this.currentPlayer.streetCred, windowWidth - 200, 70)
       text("Graveyard Size: " + this.currentPlayer.graveYard.length, windowWidth - 200, 90)
       text("New Street Cred Earned: " + this.lastEarnedStreetCred, windowWidth - 200, windowHeight-120)
+
+      this.drawPhaseIndicator()
+    }
+
+    drawPhaseIndicator() {
+        let phaseText = this.gamePhase.toUpperCase()
+        textSize(40)
+        let textWidthVal = textWidth(phaseText)
+
+        fill(0, 0, 0, 200)
+        rect(windowWidth/2 - textWidthVal/2 - 20, 30, textWidthVal + 40, 60, 10)
+
+        fill(255, 255, 0)
+        textAlign(CENTER, CENTER)
+        text(phaseText, windowWidth/2, 60)
+        textAlign(LEFT, BASELINE)
     }
 
     drawBoard() {
       this.drawPlayersBoard(this.players[0])
       this.drawPlayersBoard(this.players[1], true)
+      this.drawGraveyard(this.players[0])
+      this.drawGraveyard(this.players[1], true)
+    }
+
+    drawGraveyard(player:Player, drawOnTop: boolean = false) {
+      if(player.graveYard.length > 0) {
+        let topCard = player.graveYard[player.graveYard.length-1]
+        let yOffset = drawOnTop ? -270 : 270
+        topCard.x = windowWidth - 250
+        topCard.y = windowHeight/2 + yOffset - (760 * Card.SCALE)/2
+        topCard.draw()
+      }
+
+      fill(255)
+      textSize(20)
+      textAlign(CENTER)
+      let yTextOffset = drawOnTop ? -270 + 380 * Card.SCALE : 270 + 380 * Card.SCALE
+      text("Graveyard: " + player.graveYard.length, windowWidth - 250 + (540*Card.SCALE)/2, windowHeight/2 + yTextOffset)
+      textAlign(LEFT)
     }
 
     drawPlayersBoard(player:Player, drawOnTop: boolean = false) {
       player.board.forEach(card => {
-        let yOffset = drawOnTop ? -100 : 100;
-        card.y = windowHeight/2 + yOffset;
-        card.x = windowWidth/2 + player.board.indexOf(card)*150 - player.board.length/2 * 150
+        let yOffset = drawOnTop ? -170 : 170;
+        card.y = windowHeight/2 + yOffset - (760 * Card.SCALE)/2;
+        // Center the cards:
+        // windowWidth/2 is the center
+        // player.board.indexOf(card) * 200 is the offset for each card (increased spacing)
+        // player.board.length * 200 / 2 centers the group
+        // + 100 is half a card spacing offset
+        card.x = windowWidth/2 + (player.board.indexOf(card) * 200) - (player.board.length * 200 / 2) + 100 - (540 * Card.SCALE / 2)
         card.draw(this.attackers.indexOf(card)!=-1)
       })
     }
@@ -300,9 +406,9 @@ class GameRunner {
       }
 
       displayArray.forEach(card => {
-        card.x = windowWidth/2 + player.hand.indexOf(card)*100 - player.hand.length/2 * 100
+        card.x = windowWidth/2 + player.hand.indexOf(card)*140 - player.hand.length/2 * 140
           
-        card.y = drawOnTop ? 10 : windowHeight - 100;
+        card.y = drawOnTop ? 10 : windowHeight - 200;
 
         let highlighted = false
         if(this.selectedCard == card) {
