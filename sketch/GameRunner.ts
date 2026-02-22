@@ -367,30 +367,30 @@ class GameRunner {
     drawGraveyard(player:Player, drawOnTop: boolean = false) {
       if(player.graveYard.length > 0) {
         let topCard = player.graveYard[player.graveYard.length-1]
-        let yOffset = drawOnTop ? -250 : 250
-        topCard.x = windowWidth - 150
-        topCard.y = windowHeight/2 + yOffset - (200 * Card.SCALE)/2
+        let yOffset = drawOnTop ? -270 : 270
+        topCard.x = windowWidth - 250
+        topCard.y = windowHeight/2 + yOffset - (760 * Card.SCALE)/2
         topCard.draw()
       }
 
       fill(255)
       textSize(20)
       textAlign(CENTER)
-      let yTextOffset = drawOnTop ? -250 + 220 * Card.SCALE : 250 + 220 * Card.SCALE
-      text("Graveyard: " + player.graveYard.length, windowWidth - 150 + (540*Card.SCALE)/2, windowHeight/2 + yTextOffset)
+      let yTextOffset = drawOnTop ? -270 + 380 * Card.SCALE : 270 + 380 * Card.SCALE
+      text("Graveyard: " + player.graveYard.length, windowWidth - 250 + (540*Card.SCALE)/2, windowHeight/2 + yTextOffset)
       textAlign(LEFT)
     }
 
     drawPlayersBoard(player:Player, drawOnTop: boolean = false) {
       player.board.forEach(card => {
-        let yOffset = drawOnTop ? -130 : 130;
-        card.y = windowHeight/2 + yOffset - (200 * Card.SCALE)/2;
+        let yOffset = drawOnTop ? -170 : 170;
+        card.y = windowHeight/2 + yOffset - (760 * Card.SCALE)/2;
         // Center the cards:
         // windowWidth/2 is the center
-        // player.board.indexOf(card) * 150 is the offset for each card
-        // player.board.length * 150 / 2 centers the group
-        // + 75 is half a card width offset
-        card.x = windowWidth/2 + (player.board.indexOf(card) * 150) - (player.board.length * 150 / 2) + 75 - (540 * Card.SCALE / 2)
+        // player.board.indexOf(card) * 200 is the offset for each card (increased spacing)
+        // player.board.length * 200 / 2 centers the group
+        // + 100 is half a card spacing offset
+        card.x = windowWidth/2 + (player.board.indexOf(card) * 200) - (player.board.length * 200 / 2) + 100 - (540 * Card.SCALE / 2)
         card.draw(this.attackers.indexOf(card)!=-1)
       })
     }
@@ -406,9 +406,9 @@ class GameRunner {
       }
 
       displayArray.forEach(card => {
-        card.x = windowWidth/2 + player.hand.indexOf(card)*100 - player.hand.length/2 * 100
+        card.x = windowWidth/2 + player.hand.indexOf(card)*140 - player.hand.length/2 * 140
           
-        card.y = drawOnTop ? 10 : windowHeight - 100;
+        card.y = drawOnTop ? 10 : windowHeight - 200;
 
         let highlighted = false
         if(this.selectedCard == card) {

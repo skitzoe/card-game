@@ -20,7 +20,7 @@ class Card {
     hair = Math.floor(random(0,26))
     attack = Math.floor(random(1,6))
     defense = Math.floor(random(1,6))
-    static SCALE = .25
+    static SCALE = .35
 
     constructor() {
         this.cardImage = createGraphics(540,760)

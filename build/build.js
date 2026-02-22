@@ -66,7 +66,7 @@ var Card = (function () {
         image(this.cardImage, this.x / Card.SCALE, this.y / Card.SCALE);
         pop();
     };
-    Card.SCALE = .25;
+    Card.SCALE = .35;
     return Card;
 }());
 var CardTypes;
@@ -424,25 +424,25 @@ var GameRunner = (function () {
         if (drawOnTop === void 0) { drawOnTop = false; }
         if (player.graveYard.length > 0) {
             var topCard = player.graveYard[player.graveYard.length - 1];
-            var yOffset = drawOnTop ? -250 : 250;
-            topCard.x = windowWidth - 150;
-            topCard.y = windowHeight / 2 + yOffset - (200 * Card.SCALE) / 2;
+            var yOffset = drawOnTop ? -270 : 270;
+            topCard.x = windowWidth - 250;
+            topCard.y = windowHeight / 2 + yOffset - (760 * Card.SCALE) / 2;
             topCard.draw();
         }
         fill(255);
         textSize(20);
         textAlign(CENTER);
-        var yTextOffset = drawOnTop ? -250 + 220 * Card.SCALE : 250 + 220 * Card.SCALE;
-        text("Graveyard: " + player.graveYard.length, windowWidth - 150 + (540 * Card.SCALE) / 2, windowHeight / 2 + yTextOffset);
+        var yTextOffset = drawOnTop ? -270 + 380 * Card.SCALE : 270 + 380 * Card.SCALE;
+        text("Graveyard: " + player.graveYard.length, windowWidth - 250 + (540 * Card.SCALE) / 2, windowHeight / 2 + yTextOffset);
         textAlign(LEFT);
     };
     GameRunner.prototype.drawPlayersBoard = function (player, drawOnTop) {
         var _this = this;
         if (drawOnTop === void 0) { drawOnTop = false; }
         player.board.forEach(function (card) {
-            var yOffset = drawOnTop ? -130 : 130;
-            card.y = windowHeight / 2 + yOffset - (200 * Card.SCALE) / 2;
-            card.x = windowWidth / 2 + (player.board.indexOf(card) * 150) - (player.board.length * 150 / 2) + 75 - (540 * Card.SCALE / 2);
+            var yOffset = drawOnTop ? -170 : 170;
+            card.y = windowHeight / 2 + yOffset - (760 * Card.SCALE) / 2;
+            card.x = windowWidth / 2 + (player.board.indexOf(card) * 200) - (player.board.length * 200 / 2) + 100 - (540 * Card.SCALE / 2);
             card.draw(_this.attackers.indexOf(card) != -1);
         });
     };
@@ -457,8 +457,8 @@ var GameRunner = (function () {
             });
         }
         displayArray.forEach(function (card) {
-            card.x = windowWidth / 2 + player.hand.indexOf(card) * 100 - player.hand.length / 2 * 100;
-            card.y = drawOnTop ? 10 : windowHeight - 100;
+            card.x = windowWidth / 2 + player.hand.indexOf(card) * 140 - player.hand.length / 2 * 140;
+            card.y = drawOnTop ? 10 : windowHeight - 200;
             var highlighted = false;
             if (_this.selectedCard == card) {
                 card.y += drawOnTop ? 100 : -100;
