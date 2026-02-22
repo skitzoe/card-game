@@ -70,10 +70,17 @@ class GameRunner {
     }
 
     changePhase() {  
-      if(this.GAME_PHASES.indexOf(this.gamePhase)+1 < this.GAME_PHASES.length)
-        this.gamePhase = this.GAME_PHASES[this.GAME_PHASES.indexOf(this.gamePhase)+1]
-      else
-        this.gamePhase = this.GAME_PHASES[1]
+      // Explicitly check if we are at the end of the turn cycle ("change players")
+      if (this.gamePhase == "change players") {
+          // Loop back to the "draw" phase
+          this.gamePhase = "draw";
+      } else if(this.GAME_PHASES.indexOf(this.gamePhase)+1 < this.GAME_PHASES.length) {
+          // Normal phase progression
+          this.gamePhase = this.GAME_PHASES[this.GAME_PHASES.indexOf(this.gamePhase)+1]
+      } else {
+          // Fallback, should not be reached if "change players" is handled
+          this.gamePhase = this.GAME_PHASES[1]
+      }
     }
 
     processPhase() {

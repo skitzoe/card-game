@@ -162,10 +162,15 @@ var GameRunner = (function () {
         configurable: true
     });
     GameRunner.prototype.changePhase = function () {
-        if (this.GAME_PHASES.indexOf(this.gamePhase) + 1 < this.GAME_PHASES.length)
+        if (this.gamePhase == "change players") {
+            this.gamePhase = "draw";
+        }
+        else if (this.GAME_PHASES.indexOf(this.gamePhase) + 1 < this.GAME_PHASES.length) {
             this.gamePhase = this.GAME_PHASES[this.GAME_PHASES.indexOf(this.gamePhase) + 1];
-        else
+        }
+        else {
             this.gamePhase = this.GAME_PHASES[1];
+        }
     };
     GameRunner.prototype.processPhase = function () {
         if (this.gamePhase == "draw") {
