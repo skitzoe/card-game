@@ -327,24 +327,63 @@ class GameRunner {
     drawGameText() {
       fill(255)
       textSize(12)
-      text(this.gamePhase, windowWidth - 200, windowHeight-100)
       text("Player " + this.currentPlayer.playerNumber, windowWidth - 200, 30)
       text("Life: " + this.currentPlayer.life, windowWidth - 200, 50)
       text("Street Cred: " + this.currentPlayer.streetCred, windowWidth - 200, 70)
       text("Graveyard Size: " + this.currentPlayer.graveYard.length, windowWidth - 200, 90)
       text("New Street Cred Earned: " + this.lastEarnedStreetCred, windowWidth - 200, windowHeight-120)
+
+      this.drawPhaseIndicator()
+    }
+
+    drawPhaseIndicator() {
+        let phaseText = this.gamePhase.toUpperCase()
+        textSize(40)
+        let textWidthVal = textWidth(phaseText)
+
+        fill(0, 0, 0, 200)
+        rect(windowWidth/2 - textWidthVal/2 - 20, 30, textWidthVal + 40, 60, 10)
+
+        fill(255, 255, 0)
+        textAlign(CENTER, CENTER)
+        text(phaseText, windowWidth/2, 60)
+        textAlign(LEFT, BASELINE)
     }
 
     drawBoard() {
       this.drawPlayersBoard(this.players[0])
       this.drawPlayersBoard(this.players[1], true)
+      this.drawGraveyard(this.players[0])
+      this.drawGraveyard(this.players[1], true)
+    }
+
+    drawGraveyard(player:Player, drawOnTop: boolean = false) {
+      if(player.graveYard.length > 0) {
+        let topCard = player.graveYard[player.graveYard.length-1]
+        let yOffset = drawOnTop ? -250 : 250
+        topCard.x = windowWidth - 150
+        topCard.y = windowHeight/2 + yOffset - (200 * Card.SCALE)/2
+        topCard.draw()
+      }
+
+      fill(255)
+      textSize(20)
+      textAlign(CENTER)
+      let yTextOffset = drawOnTop ? -250 + 220 * Card.SCALE : 250 + 220 * Card.SCALE
+      text("Graveyard: " + player.graveYard.length, windowWidth - 150 + (540*Card.SCALE)/2, windowHeight/2 + yTextOffset)
+      textAlign(LEFT)
     }
 
     drawPlayersBoard(player:Player, drawOnTop: boolean = false) {
       player.board.forEach(card => {
-        let yOffset = drawOnTop ? -100 : 100;
-        card.y = windowHeight/2 + yOffset;
-        card.x = windowWidth/2 + player.board.indexOf(card)*150 - player.board.length/2 * 150
+        let yOffset = drawOnTop ? -130 : 130;
+        card.y = windowHeight/2 + yOffset - (200 * Card.SCALE)/2;
+        // Center the cards:
+        // windowWidth/2 is the center
+        // player.board.indexOf(card) * 150 is the offset for each card
+        // player.board.length * 150 / 2 centers the group
+        // + 75 is half a card width offset
+        card.x = windowWidth/2 + (player.board.indexOf(card) * 150) - (player.board.length * 150 / 2) + 75 - (540 * Card.SCALE / 2)
         card.draw(this.attackers.indexOf(card)!=-1)
       })
     }
